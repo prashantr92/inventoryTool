@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Inventory Manager</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Text&display=swap');
+    html, body {
+      height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden;
+      font-family: 'SF Pro Text', sans-serif;
+      background: radial-gradient(circle at 30% 80%, #849efd 0%, #7ec9ff 60%, #e6e6fa 100%);
+      display: flex; justify-content: center; align-items: center;
+    }
+    .container {
+      background: #fff; border-radius: 24px; box-shadow: 0 10px 36px rgba(110,69,226,0.09);
+      max-width: 460px; width: 100%;
+      min-height: 95vh;
+      padding: 36px 20px 28px 20px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 28px;
+      font-weight: 700;
+      font-size: 1.48rem;
+      color: #1a2356;
+      letter-spacing: 0.01em;
+    }
+    .tabs {
+      display: flex;
+      background: #f3f3fa;
+      border-radius: 16px;
+      overflow-x: auto;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 7px #bbb6fa18;
+      scrollbar-width:none;
+    }
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .tab {
+      flex: 0 0 auto;
+      padding: 13px 22px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #6e45e2;
+      background: none;
+      border: none;
+      font-size: 1.05rem;
+      user-select: none;
+      white-space: nowrap;
+      border-radius: 0 0 8px 8px;
+      margin-right: 6px;
+      transition: background 0.14s, color 0.14s;
+    }
+    .tab.active {
+      background: #f0eefe;
+      color: #381ba7;
+      border-bottom: 3.5px solid #a085ff;
+      box-shadow: 0 4px 12px #a085ff8a;
+    }
+    label {
+      display: block;
+      margin-top: 8px;
+      margin-bottom: 7px;
+      font-weight: 600;
+      color: #272847;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+    }
+    input[type=text], input[type=tel], input[type=number] {
+      width: 100%;
+      padding: 13px;
+      font-size: 1.08rem;
+      border-radius: 13px;
+      border: 1.2px solid #dad7fa;
+      background: #f9f9ff;
+      color: #2f3451;
+      margin-bottom: 19px;
+      box-shadow: 0 2px 10px #f3f2ff38;
+      outline: none;
+      box-sizing: border-box;
+      font-weight: 500;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    input:focus {
+      border-color: #8b6ff6;
+      box-shadow: 0 0 0 2px #a086fa54;
+    }
+    .item-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 17px;
+      background: #f7f5ff;
+      border-radius: 16px;
+      padding: 11px 10px 8px 13px;
+      align-items: flex-end;
+      box-shadow: 0 2px 7px #ab9df611;
+    }
+    .autocomplete-wrapper { flex: 3; position: relative; }
+    .product-input { width: 100%; font-size: 1.05rem; border-radius: 9px; }
+    .qty-input { max-width: 80px; text-align: center; border-radius: 10px; }
+    .remove-btn {
+      color: #6e45e2; background: #f3eafd; font-weight: 600; font-size: 1.02rem;
+      padding: 7px 11px; border-radius: 13px; border: none; cursor: pointer;
+      margin-left: 6px; margin-bottom: 3px;
+      box-shadow: 0 2px 8px #beabf928;
+      transition: background 0.12s;
+    }
+    .remove-btn:hover {
+      background: #f4b8ff;
+      color: #a13adc;
+    }
+    .add-btn, .action-btn {
+      width: 100%;
+      padding: 14px 0;
+      font-weight: 650;
+      font-size: 1.13rem;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      box-shadow: 0 4px 14px #bcb7fa44;
+      letter-spacing: .02em;
+      margin-bottom: 9px;
+      transition: background 0.15s;
+    }
+    .add-btn {
+      background: linear-gradient(90deg,#988dff 33%,#79a6f6 100%);
+    }
+    .add-btn:hover {
+      background: #6e45e2;
+    }
+    .action-btn {
+      background: linear-gradient(90deg,#7c5ce1 0%,#4b97f7 100%);
+      font-weight: bold;
+    }
+    .action-btn:hover {
+      background: #4230c8;
+    }
+    #status {
+      font-size: 1.03rem;
+      text-align: center;
+      margin-top: 15px;
+      color: #2ea94c;
+      font-weight: 570;
+      min-height: 20px;
+    }
+    ::placeholder {
+      color: #bcbcd6;
+    }
+    .autocomplete-items {
+      position: absolute;
+      border: 1px solid #e1d8f5;
+      border-radius: 0 0 12px 12px;
+      z-index: 1000;
+      background-color: #fff;
+      max-height: 170px;
+      overflow-y: auto;
+      box-shadow: 0 8px 32px #9593ed26;
+      left: 0; right: 0; top: 100%;
+      margin-top: -3px;
+      transition: 0.15s ease;
+    }
+    .autocomplete-item {
+      padding: 11px 12px;
+      cursor: pointer;
+      font-size: 1rem;
+      border-bottom: 1px solid #edeefd;
+      background: #fff;
+      color: #483276;
+      transition: 0.12s ease;
+    }
+    .autocomplete-item:last-child { border-bottom: none; }
+    .autocomplete-item.selected, .autocomplete-item:hover {
+      background-color: #eeeafd;
+      color: #5f3dcc;
+      font-weight: 600;
+    }
+    /* Responsive tweaks */
+    @media (max-width: 570px) {
+      .container {
+        border-radius: 0;
+        max-width: 100vw;
+        min-height: 100vh;
+        padding: 16px 3vw 20px 3vw;
+      }
+      h2 { font-size: 1.25rem; }
+      .tabs { margin-bottom: 16px; }
+      .item-row { padding: 9px 6px 7px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Inventory Manager</h2>
+    <div class="tabs" id="tabsContainer">
+      <button class="tab active" id="tab-stock">Add Stock</button>
+      <button class="tab" id="tab-order">Place Orders</button>
+      <button class="tab" id="tab-orders-list">Orders List</button>
+      <button class="tab" id="tab-current-stock">Current Stock</button>
+      <button class="tab" id="tab-add-product">Add Product</button>
+    </div>
+
+    <!-- Add Stock tab content -->
+    <div id="content-stock">
+      <label for="sellerName">Seller Name</label>
+      <input type="text" id="sellerName" placeholder="Seller Name" autocomplete="off" />
+      <label for="sellerMobile">Seller Mobile</label>
+      <input type="tel" id="sellerMobile" placeholder="Seller Mobile" autocomplete="off" />
+      <!-- Removed filter product input as requested -->
+      <div id="stockRows"></div>
+      <button class="add-btn" type="button" onclick="addStockRow()">+ Add Product</button>
+      <button class="action-btn" onclick="submitStock()">Submit Stock</button>
+    </div>
+
+    <!-- Place Orders tab content -->
+    <div id="content-order" style="display:none;">
+      <label for="retailerName">Retailer Name</label>
+      <input type="text" id="retailerName" placeholder="Retailer Name" autocomplete="off" />
+      <label for="retailerMobile">Retailer Mobile</label>
+      <input type="tel" id="retailerMobile" placeholder="Retailer Mobile" autocomplete="off" />
+      <div id="loadingOrders" style="display:none; color:#6e45e2; font-weight:bold; margin: 0 0 10px;"></div>
+      <div id="orderRows"></div>
+      <button class="add-btn" type="button" onclick="addOrderRow()">+ Add Product</button>
+      <button class="action-btn" onclick="submitOrders()">Submit Orders</button>
+    </div>
+
+    <!-- Orders List tab content -->
+    <div id="content-orders-list" style="display:none;">
+      <label for="ordersRetailerMobileFilter">Filter by Retailer Phone</label>
+      <input type="text" id="ordersRetailerMobileFilter" placeholder="Search retailer mobile" oninput="filterOrdersList()" />
+      <div id="ordersListContainer" style="max-height: 400px; overflow-y: auto; padding: 0 10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Retailer</th>
+              <th>Mobile</th>
+              <th>Product</th>
+              <th>Size</th>
+              <th>Qty</th>
+              <th>MRP</th>
+            </tr>
+          </thead>
+          <tbody id="ordersListBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Current Stock tab content -->
+    <div id="content-current-stock" style="display:none;">
+      <label for="currentStockProductFilter">Filter by Product</label>
+      <input type="text" id="currentStockProductFilter" placeholder="Search product name" oninput="filterCurrentStock()" />
+      <h3>Current Stock</h3>
+      <div id="currentStockContainer" style="max-height: 400px; overflow-y: auto; padding: 0 10px;">
+        <div><strong>Total Stock Value: ₹<span id="totalStockValue">0</span></strong></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Size</th>
+              <th>Available Qty</th>
+              <th>Value (₹)</th>
+              <th>MRP</th>
+            </tr>
+          </thead>
+          <tbody id="currentStockBody"></tbody>
+        </table>
+      </div>
+      <div id="loadingCurrentStock" style="display:none; color:#6e45e2; font-weight:bold; margin: 10px 0 0 0;"></div>
+    </div>
+
+    <!-- Add Product tab content -->
+    <div id="content-add-product" style="display:none;">
+      <label for="newProductName">Product Name</label>
+      <input type="text" id="newProductName" placeholder="Enter product name" />
+      <label for="newProductSize">Size</label>
+      <input type="text" id="newProductSize" placeholder="Enter size" />
+      <label for="newProductMRP">MRP</label>
+      <input type="number" id="newProductMRP" placeholder="Enter MRP" min="0" />
+      <button class="action-btn" onclick="submitNewProduct()">Add Product</button>
+      <div id="loadingAddProduct" style="display:none; color:#6e45e2; font-weight:bold; margin-top:8px;"></div>
+      <div id="addProductStatus" style="font-weight:bold; margin-top:8px;"></div>
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    let productsList = [];
+    let ordersData = [];
+    let currentStockData = [];
+
+    const tabStock = document.getElementById('tab-stock');
+    const tabOrder = document.getElementById('tab-order');
+    const tabOrdersList = document.getElementById('tab-orders-list');
+    const tabCurrentStock = document.getElementById('tab-current-stock');
+    const tabAddProduct = document.getElementById('tab-add-product');
+
+    const contentStock = document.getElementById('content-stock');
+    const contentOrder = document.getElementById('content-order');
+    const contentOrdersList = document.getElementById('content-orders-list');
+    const contentCurrentStock = document.getElementById('content-current-stock');
+    const contentAddProduct = document.getElementById('content-add-product');
+
+    const status = document.getElementById('status');
+
+    function hideAllContents() {
+      contentStock.style.display = 'none';
+      contentOrder.style.display = 'none';
+      contentOrdersList.style.display = 'none';
+      contentCurrentStock.style.display = 'none';
+      contentAddProduct.style.display = 'none';
+
+      tabStock.classList.remove('active');
+      tabOrder.classList.remove('active');
+      tabOrdersList.classList.remove('active');
+      tabCurrentStock.classList.remove('active');
+      tabAddProduct.classList.remove('active');
+    }
+
+    tabStock.onclick = () => {
+      hideAllContents();
+      tabStock.classList.add('active');
+      contentStock.style.display = 'block';
+      status.textContent = '';
+    };
+    tabOrder.onclick = () => {
+      hideAllContents();
+      tabOrder.classList.add('active');
+      contentOrder.style.display = 'block';
+      status.textContent = '';
+    };
+    tabOrdersList.onclick = () => {
+      hideAllContents();
+      tabOrdersList.classList.add('active');
+      contentOrdersList.style.display = 'block';
+      loadOrdersList();
+      status.textContent = '';
+    };
+    tabCurrentStock.onclick = () => {
+      hideAllContents();
+      tabCurrentStock.classList.add('active');
+      contentCurrentStock.style.display = 'block';
+      loadCurrentStock();
+      status.textContent = '';
+    };
+    tabAddProduct.onclick = () => {
+      hideAllContents();
+      tabAddProduct.classList.add('active');
+      contentAddProduct.style.display = 'block';
+      clearAddProductForm();
+      status.textContent = '';
+    };
+
+    function addRow(parentId) {
+      const parent = document.getElementById(parentId);
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML =
+        `<div class="autocomplete-wrapper"><input type="text" class="product-input" placeholder="Type or select product..." autocorrect="off" autocomplete="off" spellcheck="false"></div>
+          <input type="number" min="1" class="qty-input" placeholder="Qty" />
+          <button class="remove-btn" type="button" title="Remove" onclick="this.parentNode.remove()">&times;</button>`;
+      parent.appendChild(row);
+      const prodInp = row.querySelector('.product-input');
+      autocomplete(prodInp);
+    }
+    function addStockRow() { addRow('stockRows'); }
+    function addOrderRow() { addRow('orderRows'); }
+
+    function autocomplete(inp) {
+      let currentFocus;
+      inp.addEventListener('input', function () {
+        const val = this.value;
+        closeAllLists();
+        if (!val) return false;
+        currentFocus = -1;
+        const a = document.createElement('div');
+        a.setAttribute('class', 'autocomplete-items');
+        this.parentNode.appendChild(a);
+        const matches = productsList.filter(item => (`${item.product} - ${item.size}`).toLowerCase().includes(val.toLowerCase()));
+        matches.forEach(item => {
+          const itemDiv = document.createElement('div');
+          itemDiv.innerHTML = `<strong>${item.product}</strong> - ${item.size}`;
+          itemDiv.setAttribute('class', 'autocomplete-item');
+          itemDiv.onclick = () => {
+            inp.value = `${item.product} - ${item.size}`;
+            inp.dataset.idx = productsList.indexOf(item);
+            closeAllLists();
+          };
+          a.appendChild(itemDiv);
+        });
+      });
+      inp.addEventListener('keydown', e => {
+        let x = inp.parentNode.querySelector('.autocomplete-items');
+        if (x) x = x.getElementsByTagName('div');
+        if (e.keyCode === 40) { // down
+          currentFocus++; addActive(x);
+        } else if (e.keyCode === 38) { // up
+          currentFocus--; addActive(x);
+        } else if (e.keyCode === 13) { // enter
+          e.preventDefault();
+          if (currentFocus > -1 && x) x[currentFocus].click();
+        }
+      });
+      function addActive(x) {
+        if (!x) return false;
+        removeActive(x);
+        if (currentFocus >= x.length) currentFocus = 0;
+        if (currentFocus < 0) currentFocus = x.length - 1;
+        x[currentFocus].classList.add('selected');
+      }
+      function removeActive(x) {
+        for (const el of x) el.classList.remove('selected');
+      }
+      function closeAllLists(elmnt) {
+        const x = document.getElementsByClassName('autocomplete-items');
+        for (const el of x) {
+          if (elmnt !== el && elmnt !== inp) el.parentNode.removeChild(el);
+        }
+      }
+      document.addEventListener('click', e => closeAllLists(e.target));
+    }
+
+    function filterOrdersList() {
+      const filter = document.getElementById('ordersRetailerMobileFilter').value.toLowerCase();
+      const trs = Array.from(document.getElementById('ordersListBody').children);
+      trs.forEach(tr => {
+        const txt = tr.children[2].textContent.toLowerCase();
+        tr.style.display = txt.includes(filter) ? '' : 'none';
+      });
+    }
+
+    function filterCurrentStock() {
+      const filter = document.getElementById('currentStockProductFilter').value.toLowerCase();
+      const trs = Array.from(document.getElementById('currentStockBody').children);
+      trs.forEach(tr => {
+        const txt = tr.children[0].textContent.toLowerCase();
+        tr.style.display = txt.includes(filter) ? '' : 'none';
+      });
+    }
+
+    function submitStock() {
+      status.style.color = '#6e45e2';
+      status.textContent = 'Submitting stock, please wait...';
+
+      const sellerName = document.getElementById('sellerName').value.trim();
+      const sellerMobile = document.getElementById('sellerMobile').value.trim();
+      const rows = Array.from(document.getElementById('stockRows').children);
+      if (!sellerName || !sellerMobile || sellerMobile.length < 5) {
+        alert('Seller name and mobile required!');
+        status.textContent = '';
+        return;
+      }
+      let valid = true, items = [];
+      rows.forEach(row => {
+        const inp = row.querySelector('.product-input');
+        const idx = inp.dataset.idx;
+        const qty = parseInt(row.querySelector('.qty-input').value, 10);
+        if (idx === undefined || !productsList[idx] || isNaN(qty) || qty < 1) valid = false;
+        const { product, size, mrp } = productsList[idx];
+        items.push({ product, size, qty, mrp });
+      });
+      if (!valid) {
+        alert('Please fill all fields correctly.');
+        status.textContent = '';
+        return;
+      }
+      google.script.run.withSuccessHandler(msg => {
+        status.style.color = 'green';
+        status.textContent = msg;
+        clearStockForm();
+      }).saveStock({ sellerName, sellerMobile, items });
+    }
+
+    function submitOrders() {
+      status.style.color = '#6e45e2';
+      status.textContent = 'Submitting order, please wait...';
+
+      const retailerName = document.getElementById('retailerName').value.trim();
+      const retailerMobile = document.getElementById('retailerMobile').value.trim();
+      const rows = Array.from(document.getElementById('orderRows').children);
+      if (!retailerName || !retailerMobile || retailerMobile.length < 5) {
+        alert('Retailer name and mobile required!');
+        status.textContent = '';
+        return;
+      }
+      let valid = true, items = [];
+      rows.forEach(row => {
+        const inp = row.querySelector('.product-input');
+        const idx = inp.dataset.idx;
+        const qty = parseInt(row.querySelector('.qty-input').value, 10);
+        if (idx === undefined || !productsList[idx] || isNaN(qty) || qty < 1) valid = false;
+        const { product, size, mrp } = productsList[idx];
+        items.push({ product, size, qty, mrp });
+      });
+      if (!valid) {
+        alert('Please fill all fields correctly.');
+        status.textContent = '';
+        return;
+      }
+      google.script.run.withSuccessHandler(msg => {
+        status.style.color = 'green';
+        status.textContent = msg;
+        clearOrderForm();
+      }).saveOrder({ retailerName, retailerMobile, items });
+    }
+
+    function submitNewProduct() {
+      const name = document.getElementById('newProductName').value.trim();
+      const size = document.getElementById('newProductSize').value.trim();
+      const mrp = parseFloat(document.getElementById('newProductMRP').value);
+      const statusDiv = document.getElementById('addProductStatus');
+
+      if (!name || !size || isNaN(mrp) || mrp <= 0) {
+        statusDiv.style.color = 'red';
+        statusDiv.textContent = 'Please fill all product details correctly.';
+        return;
+      }
+      statusDiv.textContent = 'Adding product...';
+      google.script.run.withSuccessHandler(msg => {
+        statusDiv.style.color = 'green';
+        statusDiv.textContent = msg;
+        document.getElementById('newProductName').value = '';
+        document.getElementById('newProductSize').value = '';
+        document.getElementById('newProductMRP').value = '';
+        loadProducts();
+      }).addProduct({ name, size, mrp });
+    }
+
+    function clearStockForm() {
+      document.getElementById('sellerName').value = '';
+      document.getElementById('sellerMobile').value = '';
+      document.getElementById('stockRows').innerHTML = '';
+      addStockRow();
+    }
+    function clearOrderForm() {
+      document.getElementById('retailerName').value = '';
+      document.getElementById('retailerMobile').value = '';
+      document.getElementById('orderRows').innerHTML = '';
+      addOrderRow();
+    }
+    function clearAddProductForm() {
+      document.getElementById('newProductName').value = '';
+      document.getElementById('newProductSize').value = '';
+      document.getElementById('newProductMRP').value = '';
+      document.getElementById('addProductStatus').textContent = '';
+    }
+
+    function loadOrdersList() {
+      const tbody = document.getElementById('ordersListBody');
+      tbody.innerHTML = '';
+      google.script.run.withSuccessHandler(orders => {
+        ordersData = orders;
+        if (!orders.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:10px;">No orders found</td></tr>';
+          return;
+        }
+        orders.forEach(order => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${order.timestamp}</td><td>${order.retailerName}</td><td>${order.retailerMobile}</td><td>${order.product}</td><td>${order.size}</td><td>${order.qty}</td><td>${order.mrp}</td>`;
+          tbody.appendChild(tr);
+        });
+      }).getOrdersList();
+    }
+
+    function loadCurrentStock() {
+      const tbody = document.getElementById('currentStockBody');
+      const totalValSpan = document.getElementById('totalStockValue');
+      tbody.innerHTML = '';
+      totalValSpan.textContent = '0';
+
+      google.script.run.withSuccessHandler(res => {
+        currentStockData = res.stockItems;
+        if (!currentStockData.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:10px;">No stock data found</td></tr>';
+          totalValSpan.textContent = '0';
+          return;
+        }
+        currentStockData.sort((a,b) => a.available - b.available);
+        totalValSpan.textContent = res.totalValue.toFixed(2);
+
+        currentStockData.forEach(item => {
+          const tr = document.createElement('tr');
+          const valueFormatted = item.value.toFixed(2);
+          const valueClass = item.value < 0 ? 'style="color:red;font-weight:bold;"' : '';
+          const availClass = item.available < 0 ? 'style="color:red;font-weight:bold;"' : '';
+          tr.innerHTML = 
+            `<td>${item.product}</td><td>${item.size}</td><td ${availClass}>${item.available}</td><td ${valueClass}>₹${valueFormatted}</td><td>${item.mrp}</td>`;
+          tbody.appendChild(tr);
+        });
+      }).getCurrentStock();
+    }
+
+    function loadProducts() {
+      google.script.run.withSuccessHandler(products => {
+        productsList = products;
+        document.getElementById('stockRows').innerHTML = '';
+        document.getElementById('orderRows').innerHTML = '';
+        addStockRow();
+        addOrderRow();
+      }).getProductsList();
+    }
+
+    window.onload = () => {
+      loadProducts();
+      tabStock.classList.add('active');
+      contentStock.style.display = 'block';
+    };
+  </script>
+</body>
+</html>
